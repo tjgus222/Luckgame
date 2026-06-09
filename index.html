@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>운빨존많겜 슬라임 디펜스 (Lucky Defense Ultimate)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbit&family=Pretendard:wght@400;700;900&display=swap');
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: #0b0f19;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none; /* Prevents default panning/zooming during drag and drop */
+        }
+        .pixel-font {
+            font-family: 'Orbit', sans-serif;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(234, 179, 8, 0.4); }
+            50% { border-color: rgba(234, 179, 8, 1); }
+        }
+        .mythic-glow {
+            animation: pulse-border 2s infinite;
+        }
+    </style>
+</head>
+<body class="text-white flex flex-col items-center justify-start min-h-screen overflow-x-hidden pb-10">
+
+    <header class="w-full max-w-md bg-slate-900/90 border-b border-slate-800 p-4 sticky top-0 z-50 backdrop-blur flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center font-black text-slate-900 text-lg pixel-font">운</div>
+            <span class="font-black text-lg tracking-wider text-amber-400 pixel-font">운빨존많겜 <span class="text-xs text-slate-400">Slime</span></span>
+        </div>
+        <div class="flex items-center gap-2">
+            <!-- BGM Controller -->
+            <button id="btn-bgm" class="w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-amber-400 transition" title="배경음악 토글">
+                <i data-lucide="music" class="w-5 h-5" id="icon-bgm"></i>
+            </button>
+            <button id="btn-sound" class="w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 transition" title="효과음 토글">
+                <i data-lucide="volume-2" class="w-5 h-5" id="icon-sound"></i>
+            </button>
+            <button id="btn-guide" class="w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-amber-400 transition" title="도움말">
+                <i data-lucide="help-circle" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="w-full max-w-md px-3 flex flex-col gap-3 mt-3">
+        <!-- Status Bar -->
+        <div class="grid grid-cols-3 gap-2 bg-slate-900/60 p-3 rounded-xl border border-slate-800/80">
+            <div class="flex flex-col items-center justify-center p-1 bg-slate-950/40 rounded-lg">
+                <span class="text-xs text-slate-400">웨이브</span>
+                <span id="txt-wave" class="text-xl font-black text-amber-400 pixel-font">1</span>
+            </div>
+            <div class="flex flex-col items-center justify-center p-1 bg-slate-950/40 rounded-lg">
+                <span class="text-xs text-slate-400">몬스터 수</span>
+                <div class="flex items-baseline gap-1">
+                    <span id="txt-monster-count" class="text-xl font-black text-emerald-400 pixel-font">0</span>
+                    <span class="text-xs text-slate-500">/ 80</span>
+                </div>
+            </div>
+            <div class="flex flex-col items-center justify-center p-1 bg-slate-950/40 rounded-lg">
+                <span class="text-xs text-slate-400">처치 수</span>
+                <span id="txt-kills" class="text-lg font-bold text-blue-400 pixel-font">0</span>
+            </div>
+        </div>
+
+        <!-- Currencies -->
+        <div class="grid grid-cols-3 gap-2">
+            <!-- Silver -->
+            <div class="flex items-center gap-2 bg-slate-900/80 px-3 py-2 rounded-xl border border-slate-800 relative group">
+                <div class="w-6 h-6 rounded-full bg-slate-300 flex items-center justify-center text-slate-900 font-bold text-xs">S</div>
+                <div class="flex flex-col">
+                    <span class="text-[10px] text-slate-400 leading-none">실버 (+10% 이자)</span>
+                    <span id="txt-silver" class="text-sm font-bold text-slate-200 pixel-font">100</span>
+                </div>
+            </div>
+            <!-- Gold -->
+            <div class="flex items-center gap-2 bg-slate-900/80 px-3 py-2 rounded-xl border border-slate-800 relative group">
+                <div class="w-6 h-6 rounded-full bg-amber-500 flex items-center justify-center text-slate-950 font-bold text-xs">G</div>
+                <div class="flex flex-col">
+                    <span class="text-[10px] text-slate-400 leading-none">골드 (+10% 이자)</span>
+                    <span id="txt-gold" class="text-sm font-bold text-amber-400 pixel-font">0</span>
+                </div>
+            </div>
+            <!-- Lucky Stone -->
+            <div class="flex items-center gap-2 bg-slate-900/80 px-3 py-2 rounded-xl border border-slate-800">
+                <div class="w-6 h-6 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold text-xs">L</div>
+                <div class="flex flex-col">
+                    <span class="text-[10px] text-slate-400 leading-none">행운석</span>
+                    <span id="txt-lucky" class="text-sm font-bold text-purple-400 pixel-font">5</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Battlefield Preview Screen & Map (Replicating image_527be4.png visual background) -->
+        <div class="relative w-full aspect-square bg-[#dfca98] rounded-2xl border border-[#c4ae7e] overflow-hidden shadow-2xl">
+            <!-- Loop track of monster path (Sand/Dirt path style matching image_527be4.png) -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-80" viewBox="0 0 400 400">
+                <!-- Golden sand road layout -->
+                <rect x="25" y="25" width="350" height="350" rx="30" fill="none" stroke="#ebd195" stroke-width="28" stroke-linecap="round"/>
+                <rect x="25" y="25" width="350" height="350" rx="30" fill="none" stroke="#dfc488" stroke-width="14" stroke-linecap="round"/>
+            </svg>
+
+            <!-- Grid cells / Unit placement area inside the loop (Elevated Grass Cliff style) -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-auto">
+                <div id="grid-board" class="grid grid-cols-4 grid-rows-4 gap-1.5 p-2 bg-[#5da632] border-[6px] border-[#362311] shadow-[0_8px_0_#23160a] rounded-xl w-[68%] h-[68%]">
+                    <!-- 16 Slots dynamically generated -->
+                </div>
+            </div>
+
+            <!-- Game Layer Canvas (For slimes, projectiles, floating combat texts and trees) -->
+            <canvas id="game-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+            <!-- Golem Summon Button (Top-Right of Battlefield) -->
+            <button id="btn-golem" class="absolute top-3 right-3 bg-gradient-to-r from-red-600 to-amber-600 border border-red-400 hover:from-red-500 hover:to-amber-500 text-[10px] text-white font-black px-3 py-1.5 rounded-lg shadow-lg backdrop-blur-sm z-30 transition transform hover:scale-105 active:scale-95 hidden">
+                골렘 소환 가능!
+            </button>
+
+            <!-- HUD labels -->
+            <div class="absolute top-3 left-3 bg-red-950/80 border border-red-500/30 text-[10px] text-red-300 px-2 py-1 rounded-md backdrop-blur-sm z-20">
+                80마리 이상 시 패배!
+            </div>
+
+            <!-- Speed Control overlay -->
+            <div class="absolute bottom-3 left-3 flex gap-1.5 z-20">
+                <button id="btn-speed" class="px-2.5 py-1 rounded bg-slate-900/80 hover:bg-slate-800 border border-slate-700/60 text-xs font-bold text-slate-300 shadow">
+                    배속: 1.0x
+                </button>
+            </div>
+        </div>
+
+        <!-- Selected Agent Management Panel -->
+        <div id="panel-selection" class="hidden bg-slate-900/90 border-2 border-amber-500/50 p-3 rounded-xl flex flex-col gap-2 transition duration-200 animate-fade-in">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span id="sel-emoji" class="text-2xl">🛡️</span>
+                    <div class="flex flex-col">
+                        <div class="flex items-center gap-1.5">
+                            <span id="sel-name" class="font-bold text-sm text-white">기사</span>
+                            <span id="sel-count-badge" class="bg-amber-500/20 text-amber-400 text-[10px] px-1.5 py-0.5 rounded font-bold">x1</span>
+                        </div>
+                        <span id="sel-grade" class="text-[10px] text-slate-400 uppercase">희귀 등급</span>
+                    </div>
+                </div>
+                <div class="flex gap-1.5">
+                    <button id="btn-sel-sell" class="bg-red-950 hover:bg-red-900 text-red-300 border border-red-500/30 font-bold px-3 py-1.5 rounded-lg text-xs transition active:scale-95 flex items-center gap-1">
+                        <i data-lucide="coins" class="w-3.5 h-3.5"></i>
+                        판매하기
+                    </button>
+                    <button id="btn-sel-merge" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs transition active:scale-95">
+                        즉시 합성 (3개)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Panel Tabs -->
+        <div class="grid grid-cols-4 gap-1 bg-slate-900 p-1.5 rounded-xl border border-slate-800">
+            <button id="tab-summon" class="tab-btn py-2 text-xs font-bold rounded-lg bg-amber-500 text-slate-950 transition">소환/합성</button>
+            <button id="tab-upgrade" class="tab-btn py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition">강화</button>
+            <button id="tab-recipe" class="tab-btn py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition">신화도감</button>
+            <button id="tab-gamble" class="tab-btn py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition">운빨도박</button>
+        </div>
+
+        <!-- Panel Content Areas -->
+        <!-- 1. Summon Tab Content -->
+        <div id="panel-summon" class="panel-content flex flex-col gap-2.5">
+            <div class="grid grid-cols-2 gap-2">
+                <button id="btn-summon" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-black py-4 px-3 rounded-xl shadow-lg border border-blue-500/30 flex flex-col items-center justify-center transition active:scale-95">
+                    <span class="text-sm">일반 소환 (무작위)</span>
+                    <span class="text-xs text-blue-100 mt-0.5"><strong class="pixel-font">10</strong> 실버</span>
+                </button>
+                <button id="btn-auto-merge" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 font-bold py-4 px-3 rounded-xl flex flex-col items-center justify-center transition active:scale-95">
+                    <span class="text-sm">자동 합성</span>
+                    <span class="text-[10px] text-slate-400 mt-0.5">보유 동일유닛 3개 일괄합성</span>
+                </button>
+            </div>
+            <div class="bg-slate-900/40 border border-slate-800 p-2.5 rounded-xl text-[11px] text-slate-400 flex flex-col gap-1.5">
+                <p>💡 <strong class="text-slate-200">드래그 앤 드롭:</strong> 요원을 누르고 원하는 격자로 드래그하면 즉시 이동하며, 그 자리에 다른 요원이 있다면 위치를 <strong>스왑(교체)</strong>합니다!</p>
+                <p>💡 <strong class="text-slate-200">중첩 시스템:</strong> 신화를 제외한 요원은 한 칸에 <strong>최대 3마리까지</strong> 겹쳐 보관 및 누적 공격력 상승이 적용됩니다.</p>
+            </div>
+        </div>
+
+        <!-- 2. Upgrade Tab Content -->
+        <div id="panel-upgrade" class="panel-content hidden flex flex-col gap-2">
+            <!-- Batman Special Upgrade Board first -->
+            <div class="bg-gradient-to-r from-yellow-950/40 to-slate-900 border-2 border-yellow-500/40 p-3 rounded-xl flex flex-col gap-2 mb-2">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🦇</span>
+                        <div>
+                            <h4 class="text-xs font-black text-yellow-400">베트맨(Batman) 전용 강화</h4>
+                            <p class="text-[10px] text-slate-400">성공 확률 50% | 레벨당 데미지 +50% 곱연산</p>
+                        </div>
+                    </div>
+                    <span id="batman-lvl-badge" class="bg-yellow-500 text-slate-950 text-xs px-2 py-0.5 rounded-md font-black">Lv.1</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 mt-1">
+                    <button id="btn-upgrade-batman" class="w-full bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-black py-2 rounded-lg text-xs transition active:scale-95 flex items-center justify-center gap-1 shadow">
+                        강화 도전 (행운석 3개)
+                    </button>
+                    <div class="flex flex-col justify-center text-[10px] text-slate-400 px-1">
+                        <span>현재 공격력 배율: <strong class="text-yellow-400" id="batman-dmg-scale">x1.0</strong></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-2" id="upgrade-list">
+                <!-- Dynamic upgrades -->
+            </div>
+        </div>
+
+        <!-- 3. Recipe Tab Content -->
+        <div id="panel-recipe" class="panel-content hidden flex flex-col gap-2">
+            <div class="text-xs text-slate-400 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 mb-1 leading-relaxed">
+                📢 <strong class="text-slate-200">신화 레시피:</strong> 전장에 요구 유닛들을 모두 확보한 후 <strong class="text-purple-400">[소환]</strong> 버튼을 누르면 재료가 차감되며 전장에 강력한 신화 요원이 강림합니다.
+            </div>
+            <div class="flex flex-col gap-2 max-h-56 overflow-y-auto pr-1" id="recipe-list">
+                <!-- Recipes dynamically rendered here -->
+            </div>
+        </div>
+
+        <!-- 4. Gamble Tab Content -->
+        <div id="panel-gamble" class="panel-content hidden flex flex-col gap-2">
+            <div class="text-xs text-slate-400 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 mb-1 leading-relaxed">
+                🎲 <strong class="text-slate-200">행운석 전용 뽑기소:</strong> 확률에 따라 등급별 유닛을 직접 저격 획득합니다. 실패율이 존재하므로 신중하게 도전하세요!
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <!-- Rare Gamble -->
+                <div class="bg-slate-900/80 p-3 rounded-xl border border-blue-500/30 flex flex-col justify-between gap-2 text-center h-44">
+                    <div class="flex flex-col">
+                        <span class="text-xs font-black text-blue-400">희귀 등급 뽑기</span>
+                        <span class="text-[9px] text-slate-500 mt-0.5">행운석 1개 소모</span>
+                    </div>
+                    <div class="bg-slate-950/40 py-1.5 rounded flex flex-col justify-center">
+                        <span class="text-xs font-bold text-emerald-400">성공률: 60%</span>
+                        <span class="text-[9px] text-red-400">실패율: 40%</span>
+                    </div>
+                    <button onclick="triggerLuckyGamble('rare', 1, 60)" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-2 rounded-lg text-xs transition active:scale-95 shadow">
+                        뽑기 도전
+                    </button>
+                </div>
+
+                <!-- Epic Gamble -->
+                <div class="bg-slate-900/80 p-3 rounded-xl border border-purple-500/30 flex flex-col justify-between gap-2 text-center h-44">
+                    <div class="flex flex-col">
+                        <span class="text-xs font-black text-purple-400">영웅 등급 뽑기</span>
+                        <span class="text-[9px] text-slate-500 mt-0.5">행운석 2개 소모</span>
+                    </div>
+                    <div class="bg-slate-950/40 py-1.5 rounded flex flex-col justify-center">
+                        <span class="text-xs font-bold text-emerald-400">성공률: 50%</span>
+                        <span class="text-[9px] text-red-400">실패율: 50%</span>
+                    </div>
+                    <button onclick="triggerLuckyGamble('epic', 2, 50)" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-black py-2 rounded-lg text-xs transition active:scale-95 shadow">
+                        뽑기 도전
+                    </button>
+                </div>
+
+                <!-- Legendary Gamble -->
+                <div class="bg-slate-900/80 p-3 rounded-xl border border-orange-500/30 flex flex-col justify-between gap-2 text-center h-44">
+                    <div class="flex flex-col">
+                        <span class="text-xs font-black text-orange-400">전설 등급 뽑기</span>
+                        <span class="text-[9px] text-slate-500 mt-0.5">행운석 3개 소모</span>
+                    </div>
+                    <div class="bg-slate-950/40 py-1.5 rounded flex flex-col justify-center">
+                        <span class="text-xs font-bold text-emerald-400">성공률: 25%</span>
+                        <span class="text-[9px] text-red-400">실패율: 75%</span>
+                    </div>
+                    <button onclick="triggerLuckyGamble('legendary', 3, 25)" class="w-full bg-orange-600 hover:bg-orange-500 text-slate-950 font-black py-2 rounded-lg text-xs transition active:scale-95 shadow">
+                        뽑기 도전
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Guide Modal -->
+    <div id="modal-guide" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-5 shadow-2xl flex flex-col gap-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                <span class="text-base font-black text-amber-400 pixel-font">운빨존많겜 Slime 가이드</span>
+                <button id="btn-close-guide" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="text-xs text-slate-300 flex flex-col gap-3 max-h-96 overflow-y-auto pr-1">
+                <div>
+                    <h4 class="font-bold text-emerald-400 text-sm mb-1">🎵 경쾌한 8비트 보통 BGM 지원</h4>
+                    <p class="leading-relaxed">화면을 한 번 터치하는 즉시, 운빨존많겜 원작 감성의 앙증맞은 8비트 사운드트랙 배경음악(BGM) 루프 연주가 시작됩니다. 상단 음표 단추를 통해 언제든 켜고 끌 수 있습니다.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-amber-300 text-sm mb-1">🎯 드래그 앤 드롭 이동/위치 교체</h4>
+                    <p class="leading-relaxed">요원을 꾹 누른 채 원하는 다른 빈 칸으로 드래그하면 간편히 이동합니다. 만약 배치 대상 칸에 이미 다른 요원이 존재한다면, 서로의 자리를 스마트하게 <strong>스왑(교체)</strong>합니다.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-cyan-400 text-sm mb-1">🟢 젤리 슬라임 무리들의 습격</h4>
+                    <p class="leading-relaxed">사방 트랙을 돌며 압박하는 적들은 귀여운 <strong>슬라임(Slime)</strong> 형태를 띠고 있습니다. 슬라임들은 전장 트랙을 순회하며, 80마리 돌파 시 가차 없이 패배 처리됩니다.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-purple-400 text-sm mb-1">💎 럭키스톤 전용 뽑기소</h4>
+                    <p class="leading-relaxed">골드 뽑기가 일체 폐지되고, 행운석을 소모하는 등급 도박(희귀 60%, 영웅 50%, 전설 25%)으로 정렬되었습니다. 실패 시 행운석은 소멸하므로 짜릿한 긴장감을 느껴보세요!</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-emerald-400 text-sm mb-1">💰 완벽한 이자 재테크 복리 혜택</h4>
+                    <p class="leading-relaxed">한 웨이브가 정상 교체되어 넘어갈 때마다, <strong>현재 남겨놓은 보유 실버와 골드에 각각 10%(0.1배)의 보너스 이자</strong>가 영구적으로 자동 적립됩니다.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-yellow-400 text-sm mb-1">🦇 신화 요원 '베트맨' 및 행운 강화</h4>
+                    <p class="leading-relaxed">신화 요원 베트맨은 전용 강화 탭에서 [행운석 3개]를 바쳐 성공 확률 50%의 무한 강화에 도전할 수 있으며, 성공할 때마다 <strong>곱연산 형태의 스펙 상승(+50%)</strong>이 누적됩니다.</p>
+                </div>
+            </div>
+            <button id="btn-start-game" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-center text-sm shadow">
+                규칙을 숙지했습니다 & 슬라임 디펜스 시작
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast message overlay -->
+    <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- GameOver Modal -->
+    <div id="modal-gameover" class="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-red-500/30 w-full max-w-sm rounded-2xl p-6 shadow-2xl flex flex-col items-center gap-5 text-center">
+            <div class="w-16 h-16 rounded-full bg-red-950/80 border border-red-500 flex items-center justify-center text-red-500 mb-2">
+                <i data-lucide="skull" class="w-8 h-8"></i>
+            </div>
+            <div>
+                <h3 class="text-2xl font-black text-red-500 pixel-font tracking-wide">GAME OVER</h3>
+                <p class="text-slate-400 text-xs mt-1">슬라임 점령으로 인한 패배 (80/80 돌파)</p>
+            </div>
+            
+            <div class="w-full bg-slate-950/80 p-4 rounded-xl border border-slate-800 flex flex-col gap-2 text-sm text-slate-300">
+                <div class="flex justify-between">
+                    <span>도달한 최대 웨이브</span>
+                    <span id="go-wave" class="font-bold text-amber-400 pixel-font">-</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>처치한 슬라임 킬 수</span>
+                    <span id="go-kills" class="font-bold text-blue-400 pixel-font">-</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>최종 베트맨 스펙 레벨</span>
+                    <span id="go-batman-lvl" class="font-bold text-yellow-400">-</span>
+                </div>
+            </div>
+
+            <button id="btn-restart" class="w-full py-3.5 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-black rounded-xl text-sm transition shadow-lg">
+                다시 시작하기
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- SOUND ENGINE (Web Audio API Synthesizer) ---
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+            playLaser(freq = 600, duration = 0.15, type = 'sine') {
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(100, this.ctx.currentTime + duration);
+                    gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch(e){}
+            }
+            playExplode(freq = 150, duration = 0.3) {
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(20, this.ctx.currentTime + duration);
+                    gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch(e){}
+            }
+            playCoin() {
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    let now = this.ctx.currentTime;
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, now); 
+                    osc.frequency.setValueAtTime(880, now + 0.08); 
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(now + 0.25);
+                } catch(e){}
+            }
+            playMerge() {
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    let now = this.ctx.currentTime;
+                    let osc1 = this.ctx.createOscillator();
+                    let osc2 = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc1.frequency.setValueAtTime(330, now);
+                    osc1.frequency.exponentialRampToValueAtTime(660, now + 0.15);
+                    osc2.frequency.setValueAtTime(440, now);
+                    osc2.frequency.exponentialRampToValueAtTime(880, now + 0.15);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    osc1.connect(gain);
+                    osc2.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc1.start(); osc2.start();
+                    osc1.stop(now + 0.2); osc2.stop(now + 0.2);
+                } catch(e){}
+            }
+            playPowerup() {
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    let now = this.ctx.currentTime;
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(261.63, now); 
+                    osc.frequency.setValueAtTime(329.63, now + 0.08); 
+                    osc.frequency.setValueAtTime(392.00, now + 0.16); 
+                    osc.frequency.setValueAtTime(523.25, now + 0.24); 
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(now + 0.4);
+                } catch(e){}
+            }
+            playFail() {
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    let now = this.ctx.currentTime;
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, now);
+                    osc.frequency.linearRampToValueAtTime(80, now + 0.3);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(now + 0.35);
+                } catch(e){}
+            }
+            playSell() {
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    let now = this.ctx.currentTime;
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, now);
+                    osc.frequency.exponentialRampToValueAtTime(1200, now + 0.1);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(now + 0.12);
+                } catch(e){}
+            }
+            playHeavySpawn() {
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    let now = this.ctx.currentTime;
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(100, now);
+                    osc.frequency.exponentialRampToValueAtTime(40, now + 0.6);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(now + 0.6);
+                } catch(e){}
+            }
+        }
+        const sfx = new SoundEngine();
+
+        // --- RETRO 8-BIT BGM ENGINE (운빨존많겜 보통 브금 테마 시퀀서) ---
+        class MusicSynthesizer {
+            constructor(audioCtx, soundEngine) {
+                this.ctx = audioCtx;
+                this.soundEngine = soundEngine;
+                this.enabled = true;
+                this.isPlaying = false;
+                this.sequenceInterval = null;
+                this.tempo = 130; // BPM
+                this.beatDuration = 60 / this.tempo / 2; // Eighth notes
+                this.step = 0;
+                
+                // Catchy, cheerful, bouncy casual chiptune notes
+                // 523.25=C5, 587.33=D5, 659.25=E5, 698.46=F5, 783.99=G5, 880.00=A5, 987.77=B5, 1046.50=C6
+                this.melody = [
+                    523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46,
+                    523.25, 659.25, 783.99, 1046.50, 987.77, 880.00, 783.99, 587.33,
+                    659.25, 0, 659.25, 783.99, 880.00, 0, 880.00, 1046.50,
+                    783.99, 880.00, 783.99, 659.25, 587.33, 493.88, 523.25, 0
+                ];
+
+                this.bassline = [
+                    130.81, 130.81, 130.81, 130.81, 174.61, 174.61, 174.61, 174.61,
+                    196.00, 196.00, 196.00, 196.00, 130.81, 130.81, 196.00, 130.81,
+                    164.81, 164.81, 164.81, 164.81, 174.61, 174.61, 174.61, 174.61,
+                    196.00, 196.00, 196.00, 196.00, 130.81, 196.00, 130.81, 0
+                ];
+            }
+            
+            start() {
+                this.soundEngine.init();
+                this.ctx = this.soundEngine.ctx;
+                if (!this.ctx || this.isPlaying) return;
+                this.isPlaying = true;
+                this.step = 0;
+                
+                const schedule = () => {
+                    if (!this.isPlaying || !this.enabled) return;
+                    let now = this.ctx.currentTime;
+                    
+                    const note = this.melody[this.step % this.melody.length];
+                    const bass = this.bassline[this.step % this.bassline.length];
+                    
+                    if (note > 0 && this.soundEngine.enabled) {
+                        this.playTone(note, now, 0.12, 'triangle', 0.03); // Light melody
+                    }
+                    if (bass > 0 && this.soundEngine.enabled) {
+                        this.playTone(bass, now, 0.22, 'sine', 0.05); // Soft bassline
+                    }
+                    
+                    this.step++;
+                };
+                
+                schedule();
+                this.sequenceInterval = setInterval(schedule, this.beatDuration * 1000);
+            }
+            
+            stop() {
+                this.isPlaying = false;
+                if (this.sequenceInterval) {
+                    clearInterval(this.sequenceInterval);
+                    this.sequenceInterval = null;
+                }
+            }
+            
+            playTone(freq, startTime, duration, type, volume) {
+                try {
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, startTime);
+                    
+                    gain.gain.setValueAtTime(volume, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration - 0.01);
+                    
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + duration);
+                } catch(e){}
+            }
+        }
+        let bgm = null;
+
+        // --- STREAMING_CHUNK:Unit_Database... ---
+        // --- GAME DATABASE & CONFIG ---
+        const GRADES = {
+            normal: { name: '일반', color: '#94a3b8', bg: 'bg-slate-700/80', text: 'text-slate-300' },
+            rare: { name: '희귀', color: '#3b82f6', bg: 'bg-blue-900/80 border border-blue-500/50', text: 'text-blue-400' },
+            epic: { name: '영웅', color: '#a855f7', bg: 'bg-purple-900/80 border border-purple-500/50', text: 'text-purple-400' },
+            legendary: { name: '전설', color: '#f97316', bg: 'bg-orange-950/80 border border-orange-500/70', text: 'text-orange-400' },
+            mythic: { name: '신화', color: '#ef4444', bg: 'bg-red-950/90 border-2 border-red-500/80 mythic-glow', text: 'text-red-400' }
+        };
+
+        const UNITS_DB = {
+            normal_warrior: { name: '훈련병', grade: 'normal', dps: 15, range: 100, color: '#64748b', emoji: '⚔️' },
+            normal_archer: { name: '궁수', grade: 'normal', dps: 12, range: 160, color: '#94a3b8', emoji: '🏹' },
+            normal_mage: { name: '마법 견습생', grade: 'normal', dps: 18, range: 130, color: '#cbd5e1', emoji: '🪄' },
+
+            rare_knight: { name: '기사', grade: 'rare', dps: 45, range: 100, color: '#3b82f6', emoji: '🛡️' },
+            rare_scout: { name: '정찰병', grade: 'rare', dps: 38, range: 180, color: '#60a5fa', emoji: '🎯' },
+            rare_priest: { name: '사제', grade: 'rare', dps: 30, range: 120, color: '#93c5fd', emoji: '✝️' },
+
+            epic_berserker: { name: '버서커', grade: 'epic', dps: 150, range: 90, color: '#a855f7', emoji: '🪓' },
+            epic_sniper: { name: '저격수', grade: 'epic', dps: 130, range: 240, color: '#c084fc', emoji: '🔫' },
+            epic_wizard: { name: '대마법사', grade: 'epic', dps: 160, range: 150, color: '#e9d5ff', emoji: '⚡' },
+
+            legendary_paladin: { name: '성기사', grade: 'legendary', dps: 550, range: 110, color: '#f97316', emoji: '🔨', slowEffect: 0.3 },
+            legendary_assassin: { name: '어쌔신', grade: 'legendary', dps: 700, range: 100, color: '#fb923c', emoji: '🗡️', critChance: 0.3 },
+            legendary_dragon: { name: '화염 드래곤', grade: 'legendary', dps: 600, range: 170, color: '#fdba74', emoji: '🐉', splash: true },
+
+            mythic_lancelot: { name: '랜슬롯', grade: 'mythic', dps: 2200, range: 120, color: '#ef4444', emoji: '👑', slowEffect: 0.4 },
+            mythic_vane: { name: '베인', grade: 'mythic', dps: 2800, range: 220, color: '#f87171', emoji: '🏹', critChance: 0.4 },
+            mythic_cold: { name: '프로스트 독', grade: 'mythic', dps: 1800, range: 160, color: '#fca5a5', emoji: '❄️', splash: true, freezeChance: 0.2 },
+            mythic_batman: { name: '베트맨', grade: 'mythic', dps: 2400, range: 140, color: '#facc15', emoji: '🦇', splash: true, critChance: 0.3 }
+        };
+
+        const MYTHIC_RECIPES = [
+            { resultId: 'mythic_lancelot', materials: { 'rare_knight': 1, 'normal_warrior': 2 } },
+            { resultId: 'mythic_vane', materials: { 'epic_sniper': 1, 'rare_scout': 1, 'normal_archer': 1 } },
+            { resultId: 'mythic_cold', materials: { 'epic_wizard': 1, 'normal_mage': 2 } },
+            { resultId: 'mythic_batman', materials: { 'epic_berserker': 1, 'rare_knight': 1, 'normal_warrior': 1 } }
+        ];
+
+        const boardOffset = 200 - 130; 
+        const cellSize = 65; 
+
+        const PATH = [
+            {x: 40, y: 40},
+            {x: 360, y: 40},
+            {x: 360, y: 360},
+            {x: 40, y: 360},
+            {x: 40, y: 40} 
+        ];
+
+        // Decorative Foliage coordinates around the trail (Matching image_527be4.png visual context)
+        const DECORATIVE_BUSHES = [
+            {x: 20, y: 20, r: 12}, {x: 35, y: 20, r: 10}, {x: 20, y: 35, r: 8},
+            {x: 380, y: 20, r: 12}, {x: 365, y: 20, r: 10},
+            {x: 20, y: 380, r: 12}, {x: 20, y: 365, r: 10},
+            {x: 380, y: 380, r: 12}, {x: 380, y: 365, r: 10},
+            {x: 200, y: 18, r: 10}, {x: 200, y: 382, r: 10}
+        ];
+
+        // --- GAME STATE ---
+        let state = {
+            silver: 150,
+            gold: 0,
+            luckyStones: 10,
+            wave: 1,
+            kills: 0,
+            highestGrade: 'normal',
+            isGameOver: false,
+            speed: 1.0,
+            
+            board: Array(16).fill(null),
+            selectedSlot: null, 
+
+            monsters: [],
+            projectiles: [],
+            damageTexts: [],
+
+            lastTick: 0,
+            waveTimer: 0,
+            spawnTimer: 0,
+            monstersToSpawn: 0,
+            currentWaveMonsterHp: 100,
+
+            upgrades: {
+                normal: 0,
+                rare: 0,
+                epic: 0,
+                legendary: 0,
+                mythic: 0
+            },
+
+            golemLevel: 0,
+            golemCooldownWaves: 0, 
+            batmanUpgradeLevel: 0
+        };
+
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const gridBoard = document.getElementById('grid-board');
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+
+        function toCanvasX(mapX) {
+            return (mapX / 400) * canvas.width;
+        }
+        function toCanvasY(mapY) {
+            return (mapY / 400) * canvas.height;
+        }
+
+        // --- STREAMING_CHUNK:Drag_And_Drop... ---
+        // --- Drag and Drop Movement via Pointer Events ---
+        let dragSourceIndex = null;
+        let dragGhost = null;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let isDraggingActive = false;
+
+        function setupPointerEvents(cell, index) {
+            cell.addEventListener('pointerdown', (e) => {
+                if (!state.board[index]) return;
+                dragSourceIndex = index;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                isDraggingActive = false;
+                cell.setPointerCapture(e.pointerId);
+            });
+
+            cell.addEventListener('pointermove', (e) => {
+                if (dragSourceIndex === null) return;
+                
+                const moveX = e.clientX - dragStartX;
+                const moveY = e.clientY - dragStartY;
+                const dist = Math.sqrt(moveX*moveX + moveY*moveY);
+
+                if (!isDraggingActive && dist > 10) {
+                    isDraggingActive = true;
+                    // Floating drag ghost preview
+                    dragGhost = document.createElement('div');
+                    dragGhost.className = 'fixed pointer-events-none text-3xl z-[9999] opacity-80 transform -translate-x-1/2 -translate-y-1/2 scale-110 drop-shadow-xl select-none';
+                    dragGhost.innerText = UNITS_DB[state.board[dragSourceIndex].unitId].emoji;
+                    document.body.appendChild(dragGhost);
+                }
+
+                if (isDraggingActive && dragGhost) {
+                    dragGhost.style.left = `${e.clientX}px`;
+                    dragGhost.style.top = `${e.clientY}px`;
+                }
+            });
+
+            cell.addEventListener('pointerup', (e) => {
+                if (dragSourceIndex === null) return;
+                
+                try {
+                    cell.releasePointerCapture(e.pointerId);
+                } catch(err) {}
+
+                if (dragGhost) {
+                    dragGhost.remove();
+                    dragGhost = null;
+                }
+
+                if (isDraggingActive) {
+                    const elem = document.elementFromPoint(e.clientX, e.clientY);
+                    const destCell = elem ? elem.closest('[data-index]') : null;
+                    if (destCell) {
+                        const destIndex = parseInt(destCell.dataset.index);
+                        if (destIndex !== dragSourceIndex) {
+                            // Swap board structures
+                            const temp = state.board[dragSourceIndex];
+                            state.board[dragSourceIndex] = state.board[destIndex];
+                            state.board[destIndex] = temp;
+
+                            updateSlotVisual(dragSourceIndex);
+                            updateSlotVisual(destIndex);
+                            sfx.playSell();
+                            showToast("요원의 진형 배치를 변경했습니다!", "success");
+
+                            state.selectedSlot = null;
+                            updateSelectionPanel();
+                        }
+                    }
+                } else {
+                    handleCellClick(dragSourceIndex);
+                }
+
+                dragSourceIndex = null;
+                isDraggingActive = false;
+            });
+        }
+
+        // --- STREAMING_CHUNK:Grid_Initialization... ---
+        function initGridBoard() {
+            gridBoard.innerHTML = '';
+            for (let i = 0; i < 16; i++) {
+                const cell = document.createElement('div');
+                // Base meadow container styling
+                cell.className = 'bg-[#448323] border border-[#376b1c]/70 rounded-lg flex flex-col items-center justify-center relative cursor-pointer hover:border-white transition overflow-hidden select-none aspect-square group';
+                cell.dataset.index = i;
+                
+                const inner = document.createElement('div');
+                inner.className = 'absolute inset-0 bg-transparent flex flex-col items-center justify-center p-1';
+                inner.id = `cell-inner-${i}`;
+                cell.appendChild(inner);
+
+                setupPointerEvents(cell, i);
+                gridBoard.appendChild(cell);
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-emerald-950 border-emerald-500 text-emerald-300' :
+                            type === 'error' ? 'bg-red-950 border-red-500 text-red-300' :
+                            type === 'warning' ? 'bg-amber-950 border-amber-500 text-amber-300' :
+                            'bg-slate-900 border-slate-700 text-slate-300';
+
+            toast.className = `px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl transition duration-300 transform translate-y-2 opacity-0 flex items-center gap-2 ${bgClass}`;
+            toast.innerHTML = `<span class="pixel-font">⚡</span> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 2500);
+        }
+
+        function getSlotCenterMap(slotIndex) {
+            const row = Math.floor(slotIndex / 4);
+            const col = slotIndex % 4;
+            const mapX = boardOffset + (col * cellSize) + (cellSize / 2);
+            const mapY = boardOffset + (row * cellSize) + (cellSize / 2);
+            return { x: mapX, y: mapY };
+        }
+
+        // --- STREAMING_CHUNK:Unit_Merging... ---
+        function addUnitToBoard(unitId) {
+            const db = UNITS_DB[unitId];
+            const isMythic = db.grade === 'mythic';
+
+            if (!isMythic) {
+                for (let i = 0; i < 16; i++) {
+                    const slot = state.board[i];
+                    if (slot && slot.unitId === unitId && slot.count < 3) {
+                        slot.count++;
+                        updateSlotVisual(i);
+                        return i;
+                    }
+                }
+            }
+
+            const freeSlot = state.board.findIndex(s => s === null);
+            if (freeSlot !== -1) {
+                placeUnit(freeSlot, unitId, 1);
+                return freeSlot;
+            }
+
+            return -1; 
+        }
+
+        function placeUnit(slotIndex, unitId, count = 1) {
+            state.board[slotIndex] = {
+                unitId: unitId,
+                count: count,
+                lastAttack: 0
+            };
+            
+            const g = UNITS_DB[unitId].grade;
+            const gradesOrder = ['normal', 'rare', 'epic', 'legendary', 'mythic'];
+            if (gradesOrder.indexOf(g) > gradesOrder.indexOf(state.highestGrade)) {
+                state.highestGrade = g;
+            }
+
+            updateSlotVisual(slotIndex);
+        }
+
+        function updateSlotVisual(i) {
+            const inner = document.getElementById(`cell-inner-${i}`);
+            if (!inner) return;
+            const cell = inner.parentElement;
+            if (!cell) return;
+            const data = state.board[i];
+
+            cell.className = 'bg-[#448323] border border-[#376b1c]/70 rounded-lg flex flex-col items-center justify-center relative cursor-pointer hover:border-white transition overflow-hidden select-none aspect-square group';
+            
+            if (state.selectedSlot === i) {
+                cell.classList.add('border-amber-400', 'bg-[#4e9628]', 'ring-2', 'ring-amber-500/50');
+            }
+
+            if (!data) {
+                inner.innerHTML = '';
+                return;
+            }
+
+            const db = UNITS_DB[data.unitId];
+            const gradeInfo = GRADES[db.grade];
+
+            cell.className = `rounded-lg flex flex-col items-center justify-center relative cursor-pointer transition overflow-hidden select-none aspect-square group ${gradeInfo.bg}`;
+            if (state.selectedSlot === i) {
+                cell.classList.add('ring-4', 'ring-amber-400');
+            }
+
+            const countBadge = data.count > 1 
+                ? `<span class="absolute bottom-1 right-1 bg-slate-950/90 border border-amber-500/40 text-amber-400 text-[10px] font-black px-1.5 py-0.5 rounded-md leading-none scale-90">x${data.count}</span>` 
+                : '';
+
+            inner.innerHTML = `
+                <span class="text-xl sm:text-2xl filter drop-shadow-md transform group-hover:scale-110 transition duration-150">${db.emoji}</span>
+                <span class="text-[9px] sm:text-[10px] text-white font-black truncate max-w-full text-center tracking-tighter drop-shadow leading-none mt-1">${db.name}</span>
+                <span class="absolute top-0.5 right-1 text-[8px] font-bold opacity-60 uppercase">${gradeInfo.name}</span>
+                ${countBadge}
+            `;
+        }
+
+        // --- STREAMING_CHUNK:Selection_Panel_Updates... ---
+        function updateSelectionPanel() {
+            const panel = document.getElementById('panel-selection');
+            if (state.selectedSlot === null || state.board[state.selectedSlot] === null) {
+                panel.classList.add('hidden');
+                return;
+            }
+
+            const slot = state.board[state.selectedSlot];
+            const db = UNITS_DB[slot.unitId];
+            
+            panel.classList.remove('hidden');
+            document.getElementById('sel-emoji').innerText = db.emoji;
+            document.getElementById('sel-name').innerText = db.name;
+            document.getElementById('sel-count-badge').innerText = `x${slot.count}`;
+            document.getElementById('sel-grade').innerText = `${GRADES[db.grade].name} 등급`;
+            document.getElementById('sel-grade').className = `text-[10px] font-bold ${GRADES[db.grade].text}`;
+
+            let sRefund = 0, gRefund = 0, lRefund = 0;
+            if (db.grade === 'normal') { sRefund = 3; }
+            else if (db.grade === 'rare') { sRefund = 10; }
+            else if (db.grade === 'epic') { sRefund = 30; gRefund = 5; }
+            else if (db.grade === 'legendary') { sRefund = 100; gRefund = 20; lRefund = 1; }
+            else if (db.grade === 'mythic') { sRefund = 300; gRefund = 50; lRefund = 3; }
+
+            sRefund *= slot.count;
+            gRefund *= slot.count;
+            lRefund *= slot.count;
+
+            let refundLabel = `+${sRefund}S`;
+            if (gRefund > 0) refundLabel += ` +${gRefund}G`;
+            if (lRefund > 0) refundLabel += ` +${lRefund}L`;
+
+            document.getElementById('btn-sel-sell').innerHTML = `<i data-lucide="coins" class="w-3.5 h-3.5"></i> ${refundLabel} 판매`;
+            lucide.createIcons();
+
+            const totalCount = state.board.reduce((acc, s) => s && s.unitId === slot.unitId ? acc + s.count : acc, 0);
+            const mergeBtn = document.getElementById('btn-sel-merge');
+            
+            if (db.grade !== 'mythic' && totalCount >= 3) {
+                mergeBtn.removeAttribute('disabled');
+                mergeBtn.className = "bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs transition active:scale-95";
+            } else {
+                mergeBtn.setAttribute('disabled', 'true');
+                mergeBtn.className = "bg-slate-850 text-slate-600 font-bold px-3 py-1.5 rounded-lg text-xs opacity-50 cursor-not-allowed";
+            }
+        }
+
+        function consumeUnits(unitId, qty) {
+            let left = qty;
+            const order = [];
+            if (state.selectedSlot !== null) order.push(state.selectedSlot);
+            for (let i = 0; i < 16; i++) {
+                if (!order.includes(i)) order.push(i);
+            }
+
+            for (const idx of order) {
+                const slot = state.board[idx];
+                if (slot && slot.unitId === unitId) {
+                    if (slot.count <= left) {
+                        left -= slot.count;
+                        state.board[idx] = null;
+                    } else {
+                        slot.count -= left;
+                        left = 0;
+                    }
+                    updateSlotVisual(idx);
+                    if (left === 0) break;
+                }
+            }
+        }
+
+        // --- STREAMING_CHUNK:Selling_And_Merging... ---
+        document.getElementById('btn-sel-sell').addEventListener('click', () => {
+            sfx.init();
+            if (state.selectedSlot === null || state.board[state.selectedSlot] === null) return;
+            
+            const slot = state.board[state.selectedSlot];
+            const db = UNITS_DB[slot.unitId];
+
+            let sRefund = 0, gRefund = 0, lRefund = 0;
+            if (db.grade === 'normal') { sRefund = 3; }
+            else if (db.grade === 'rare') { sRefund = 10; }
+            else if (db.grade === 'epic') { sRefund = 30; gRefund = 5; }
+            else if (db.grade === 'legendary') { sRefund = 100; gRefund = 20; lRefund = 1; }
+            else if (db.grade === 'mythic') { sRefund = 300; gRefund = 50; lRefund = 3; }
+
+            sRefund *= slot.count;
+            gRefund *= slot.count;
+            lRefund *= slot.count;
+
+            state.silver += sRefund;
+            state.gold += gRefund;
+            state.luckyStones += lRefund;
+
+            showToast(`${db.name} ${slot.count}마리 판매완료! (${sRefund}실버 지급)`, "success");
+            sfx.playSell();
+
+            state.board[state.selectedSlot] = null;
+            updateSlotVisual(state.selectedSlot);
+            state.selectedSlot = null;
+            
+            updateSelectionPanel();
+            updateUI();
+            renderRecipes();
+        });
+
+        document.getElementById('btn-sel-merge').addEventListener('click', () => {
+            if (state.selectedSlot === null || state.board[state.selectedSlot] === null) return;
+            const slot = state.board[state.selectedSlot];
+            const targetUnitId = slot.unitId;
+
+            const totalCount = state.board.reduce((acc, s) => s && s.unitId === targetUnitId ? acc + s.count : acc, 0);
+            if (totalCount < 3) return;
+
+            consumeUnits(targetUnitId, 3);
+
+            const db = UNITS_DB[targetUnitId];
+            const nextGradeMap = { 'normal': 'rare', 'rare': 'epic', 'epic': 'legendary' };
+            const nextGrade = nextGradeMap[db.grade];
+            
+            const nextGradeKeys = Object.keys(UNITS_DB).filter(k => UNITS_DB[k].grade === nextGrade);
+            const randomNextKey = nextGradeKeys[Math.floor(Math.random() * nextGradeKeys.length)];
+
+            addUnitToBoard(randomNextKey);
+
+            sfx.playMerge();
+            showToast(`${db.name} 3개 합성 ➡️ ${UNITS_DB[randomNextKey].name} 획득!`, "success");
+
+            state.selectedSlot = null;
+            updateSelectionPanel();
+            updateUI();
+            renderRecipes();
+        });
+
+        function handleCellClick(i) {
+            sfx.init();
+            const slot = state.board[i];
+
+            if (state.selectedSlot === null) {
+                if (slot) {
+                    state.selectedSlot = i;
+                    updateSlotVisual(i);
+                }
+            } else {
+                if (state.selectedSlot === i) {
+                    state.selectedSlot = null;
+                    updateSlotVisual(i);
+                } else {
+                    const prevIndex = state.selectedSlot;
+                    const prevSlot = state.board[prevIndex];
+                    state.selectedSlot = null;
+
+                    if (prevSlot && slot && prevSlot.unitId === slot.unitId && UNITS_DB[slot.unitId].grade !== 'mythic') {
+                        const totalCount = state.board.reduce((acc, s) => s && s.unitId === slot.unitId ? acc + s.count : acc, 0);
+                        if (totalCount >= 3) {
+                            consumeUnits(slot.unitId, 3);
+                            
+                            const nextGradeMap = { 'normal': 'rare', 'rare': 'epic', 'epic': 'legendary' };
+                            const nextGrade = nextGradeMap[UNITS_DB[slot.unitId].grade];
+                            const nextGradeKeys = Object.keys(UNITS_DB).filter(k => UNITS_DB[k].grade === nextGrade);
+                            const randomNextKey = nextGradeKeys[Math.floor(Math.random() * nextGradeKeys.length)];
+                            
+                            addUnitToBoard(randomNextKey);
+                            sfx.playMerge();
+                            showToast(`${UNITS_DB[slot.unitId].name} 3개 합성 성공!`, "success");
+                        } else {
+                            showToast(`합성에는 총 3마리의 동일 요원이 필요합니다.`, "warning");
+                            sfx.playFail();
+                        }
+                    } else {
+                        if (slot) {
+                            state.selectedSlot = i;
+                            updateSlotVisual(i);
+                        }
+                    }
+                    updateSlotVisual(prevIndex);
+                    updateSlotVisual(i);
+                }
+            }
+            updateSelectionPanel();
+        }
+
+        // --- STREAMING_CHUNK:Summon_And_Auto_Merge... ---
+        function summonRandomNormal() {
+            sfx.init();
+            if (state.silver < 10) {
+                showToast("실버가 부족합니다!", "error");
+                sfx.playFail();
+                return;
+            }
+
+            const canPlace = addUnitToBoard('normal_warrior'); 
+            if (canPlace === -1) {
+                showToast("보드 공간이 가득 찼습니다! 기물 판매나 합성이 필요합니다.", "warning");
+                sfx.playFail();
+                return;
+            }
+
+            state.board.forEach((s, idx) => {
+                if (s && s.unitId === 'normal_warrior' && s.count === 1 && idx === canPlace) {
+                    state.board[idx] = null;
+                } else if (s && s.unitId === 'normal_warrior' && s.count > 1 && idx === canPlace) {
+                    s.count--;
+                }
+            });
+
+            state.silver -= 10;
+            const normalKeys = Object.keys(UNITS_DB).filter(k => UNITS_DB[k].grade === 'normal');
+            const randomKey = normalKeys[Math.floor(Math.random() * normalKeys.length)];
+            
+            addUnitToBoard(randomKey);
+            sfx.playLaser(440, 0.1, 'triangle');
+            updateUI();
+            renderRecipes();
+        }
+
+        function triggerAutoMerge() {
+            sfx.init();
+            let mergedAny = false;
+
+            const counts = {};
+            state.board.forEach((slot) => {
+                if (slot) {
+                    counts[slot.unitId] = (counts[slot.unitId] || 0) + slot.count;
+                }
+            });
+
+            for (const [unitId, count] of Object.entries(counts)) {
+                if (count >= 3 && UNITS_DB[unitId].grade !== 'mythic') {
+                    consumeUnits(unitId, 3);
+                    
+                    const db = UNITS_DB[unitId];
+                    const nextGradeMap = { 'normal': 'rare', 'rare': 'epic', 'epic': 'legendary' };
+                    const nextGrade = nextGradeMap[db.grade];
+                    const nextGradeKeys = Object.keys(UNITS_DB).filter(k => UNITS_DB[k].grade === nextGrade);
+                    const randomNextKey = nextGradeKeys[Math.floor(Math.random() * nextGradeKeys.length)];
+                    
+                    addUnitToBoard(randomNextKey);
+                    sfx.playMerge();
+                    showToast(`${db.name} 3개 합성 ➡️ ${UNITS_DB[randomNextKey].name} 획득!`, "success");
+                    mergedAny = true;
+                    break; 
+                }
+            }
+
+            if (!mergedAny) {
+                showToast("자동 합성할 대상이 없습니다 (동일 요원 3개 필요)", "info");
+            }
+            state.selectedSlot = null;
+            updateSelectionPanel();
+            updateUI();
+            renderRecipes();
+        }
+
+        // --- STREAMING_CHUNK:Upgrade_Renders... ---
+        function renderUpgrades() {
+            const container = document.getElementById('upgrade-list');
+            container.innerHTML = '';
+
+            Object.keys(GRADES).forEach((gradeKey) => {
+                const info = GRADES[gradeKey];
+                const currentLvl = state.upgrades[gradeKey] || 0;
+                const cost = 50 + (currentLvl * 45);
+                const dpsBonus = currentLvl * 10; 
+
+                const div = document.createElement('div');
+                div.className = 'bg-slate-900 border border-slate-800 p-3 rounded-xl flex flex-col gap-2 justify-between';
+                div.innerHTML = `
+                    <div class="flex justify-between items-baseline">
+                        <span class="text-xs font-bold ${info.text}">${info.name} 강화</span>
+                        <span class="text-[10px] text-slate-400">Lv.${currentLvl}</span>
+                    </div>
+                    <div class="text-[10px] text-slate-500">
+                        공격력 보너스: <strong class="text-emerald-400">+${dpsBonus}%</strong>
+                    </div>
+                    <button class="w-full py-1.5 rounded-lg bg-slate-850 hover:bg-slate-800 border border-slate-700/60 text-xs font-bold transition flex justify-center items-center gap-1 text-amber-400 active:scale-95" onclick="buyUpgrade('${gradeKey}', ${cost})">
+                        <span>강화</span>
+                        <span class="text-[10px] text-slate-400 font-normal">(${cost}G)</span>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+
+            document.getElementById('batman-lvl-badge').innerText = `Lv.${state.batmanUpgradeLevel + 1}`;
+            document.getElementById('batman-dmg-scale').innerText = `x${(1 + state.batmanUpgradeLevel * 0.5).toFixed(1)}`;
+        }
+
+        window.buyUpgrade = function(gradeKey, cost) {
+            sfx.init();
+            if (state.gold < cost) {
+                showToast("골드가 부족합니다!", "error");
+                sfx.playFail();
+                return;
+            }
+
+            state.gold -= cost;
+            state.upgrades[gradeKey] = (state.upgrades[gradeKey] || 0) + 1;
+            sfx.playPowerup();
+            showToast(`${GRADES[gradeKey].name} 등급의 공격력이 강화되었습니다!`, "success");
+            renderUpgrades();
+            updateUI();
+        };
+
+        document.getElementById('btn-upgrade-batman').addEventListener('click', () => {
+            sfx.init();
+            if (state.luckyStones < 3) {
+                showToast("행운석이 부족합니다! (3개 필요)", "error");
+                sfx.playFail();
+                return;
+            }
+
+            state.luckyStones -= 3;
+            
+            if (Math.random() < 0.50) {
+                state.batmanUpgradeLevel++;
+                sfx.playPowerup();
+                showToast(`💥 베트맨 강화 성공! (현재 배율: x${(1 + state.batmanUpgradeLevel * 0.5).toFixed(1)})`, "success");
+            } else {
+                sfx.playFail();
+                showToast(`❌ 베트맨 강화 실패! 행운석이 소멸했습니다.`, "error");
+            }
+
+            renderUpgrades();
+            updateUI();
+        });
+
+        // --- STREAMING_CHUNK:Recipes_System... ---
+        function renderRecipes() {
+            const container = document.getElementById('recipe-list');
+            container.innerHTML = '';
+
+            MYTHIC_RECIPES.forEach((recipe) => {
+                const resultUnit = UNITS_DB[recipe.resultId];
+                let materialsHtml = '';
+                let hasAllMaterials = true;
+
+                const boardCounts = {};
+                state.board.forEach(slot => {
+                    if (slot) {
+                        boardCounts[slot.unitId] = (boardCounts[slot.unitId] || 0) + slot.count;
+                    }
+                });
+
+                Object.entries(recipe.materials).forEach(([matId, reqQty]) => {
+                    const matUnit = UNITS_DB[matId];
+                    const ownQty = boardCounts[matId] || 0;
+                    const isEnough = ownQty >= reqQty;
+                    if (!isEnough) hasAllMaterials = false;
+
+                    materialsHtml += `
+                        <div class="flex items-center gap-1 bg-slate-950/50 px-1.5 py-0.5 rounded text-[10px] ${isEnough ? 'text-slate-300' : 'text-red-400/80'}">
+                            <span>${matUnit.emoji}</span>
+                            <span class="truncate max-w-[50px]">${matUnit.name}</span>
+                            <span>(${ownQty}/${reqQty})</span>
+                        </div>
+                    `;
+                });
+
+                const item = document.createElement('div');
+                item.className = `p-2.5 rounded-xl border flex flex-col gap-2 transition ${hasAllMaterials ? 'bg-purple-950/20 border-purple-500/50' : 'bg-slate-900 border-slate-800'}`;
+                item.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xl">${resultUnit.emoji}</span>
+                            <div class="flex flex-col">
+                                <span class="text-xs font-bold text-red-400">${resultUnit.name}</span>
+                                <span class="text-[9px] text-slate-500 leading-none">${resultUnit.resultId === 'mythic_batman' ? '어둠의 사냥꾼 · 전용 무한 강화 가능' : '전장 지배형 신화 요원'}</span>
+                            </div>
+                        </div>
+                        <button class="px-2.5 py-1 rounded bg-purple-600 text-white font-bold text-[11px] disabled:opacity-40 disabled:cursor-not-allowed transition active:scale-95" 
+                                ${!hasAllMaterials ? 'disabled' : ''} 
+                                onclick="summonMythic('${recipe.resultId}')">
+                            소환 (행운석 1)
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 border-t border-slate-800/60 pt-1.5">
+                        ${materialsHtml}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        window.summonMythic = function(resultId) {
+            sfx.init();
+            if (state.luckyStones < 1) {
+                showToast("행운석이 부족합니다!", "error");
+                sfx.playFail();
+                return;
+            }
+
+            const recipe = MYTHIC_RECIPES.find(r => r.resultId === resultId);
+            if (!recipe) return;
+
+            const needed = { ...recipe.materials };
+            const boardCounts = {};
+            state.board.forEach(slot => {
+                if (slot) boardCounts[slot.unitId] = (boardCounts[slot.unitId] || 0) + slot.count;
+            });
+
+            for (const [matId, reqQty] of Object.entries(needed)) {
+                if ((boardCounts[matId] || 0) < reqQty) {
+                    showToast("필드에 소환 재료가 부족합니다!", "error");
+                    return;
+                }
+            }
+
+            for (const [matId, qty] of Object.entries(needed)) {
+                consumeUnits(matId, qty);
+            }
+
+            state.luckyStones -= 1;
+
+            const actualFreeSlot = state.board.findIndex(s => s === null);
+            placeUnit(actualFreeSlot, resultId, 1);
+
+            sfx.playPowerup();
+            showToast(`축하합니다! 신화 요원 [${UNITS_DB[resultId].name}] 강림!`, "success");
+            
+            state.selectedSlot = null;
+            updateSelectionPanel();
+            renderRecipes();
+            updateUI();
+        };
+
+        // --- STREAMING_CHUNK:Lucky_Gamble_System... ---
+        window.triggerLuckyGamble = function(grade, stoneCost, successChance) {
+            sfx.init();
+            if (state.luckyStones < stoneCost) {
+                showToast("행운석이 부족합니다!", "error");
+                sfx.playFail();
+                return;
+            }
+
+            const freeSlot = state.board.findIndex(s => s === null);
+            if (freeSlot === -1) {
+                showToast("보드 공간이 가득 차 도박에 성공해도 소환할 수 없습니다!", "warning");
+                sfx.playFail();
+                return;
+            }
+
+            state.luckyStones -= stoneCost;
+
+            const roll = Math.random() * 100;
+            if (roll < successChance) {
+                const gradeKeys = Object.keys(UNITS_DB).filter(k => UNITS_DB[k].grade === grade);
+                const winKey = gradeKeys[Math.floor(Math.random() * gradeKeys.length)];
+                addUnitToBoard(winKey);
+                sfx.playPowerup();
+                showToast(`🎉 축하합니다! ${GRADES[grade].name} 등급 뽑기 성공! [${UNITS_DB[winKey].name}] 획득!`, "success");
+            } else {
+                sfx.playFail();
+                showToast(`💀 뽑기 실패... 행운석이 흔적도 없이 사라졌습니다!`, "error");
+            }
+
+            updateUI();
+            renderRecipes();
+        };
+
+        // --- STREAMING_CHUNK:Slime_Monster_Class... ---
+        // --- MONSTERS (Cute & Jiggly Slimes) ---
+        class Monster {
+            constructor(wave, isGolem = false) {
+                this.wave = wave;
+                this.isGolem = isGolem;
+                this.isBoss = !isGolem && (wave % 10 === 0);
+                
+                if (this.isGolem) {
+                    this.maxHp = Math.round(1500 * Math.pow(1.9, state.golemLevel));
+                    this.hp = this.maxHp;
+                    this.speed = 0.7;
+                    this.size = 23;
+                    this.color = '#54637a'; 
+                    this.name = `돌연변이 골렘 슬라임 (Lv.${state.golemLevel})`;
+                } else if (this.isBoss) {
+                    const hpFactor = Math.pow(1.35, wave);
+                    this.maxHp = Math.round(100 * hpFactor) * 8; 
+                    this.hp = this.maxHp;
+                    this.speed = 0.9;
+                    this.size = 20;
+                    this.color = '#dc2626'; 
+                    this.name = "대왕 마왕 슬라임";
+                } else {
+                    const hpFactor = Math.pow(1.35, wave);
+                    this.maxHp = Math.round(100 * hpFactor);
+                    this.hp = this.maxHp;
+                    this.speed = 1.4;
+                    this.size = 10;
+                    const slimeColors = ['#22c55e', '#3b82f6', '#ec4899', '#eab308', '#a855f7'];
+                    this.color = slimeColors[wave % slimeColors.length];
+                    this.name = `${GRADES.normal.name} 슬라임`;
+                }
+
+                this.frozen = false;
+                this.freezeDuration = 0;
+                this.slowMultiplier = 1.0;
+
+                this.pathIndex = 0;
+                this.x = PATH[0].x;
+                this.y = PATH[0].y;
+                this.bounce = Math.random() * Math.PI;
+            }
+
+            update(dt) {
+                if (this.freezeDuration > 0) {
+                    this.freezeDuration -= dt;
+                    if (this.freezeDuration <= 0) this.frozen = false;
+                }
+
+                let currentSpeed = this.speed * (this.frozen ? 0.3 : this.slowMultiplier);
+                this.slowMultiplier = 1.0; 
+
+                const target = PATH[this.pathIndex + 1];
+                if (!target) return false; 
+
+                const dx = target.x - this.x;
+                const dy = target.y - this.y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+
+                if (dist < currentSpeed * dt * 60) {
+                    this.x = target.x;
+                    this.y = target.y;
+                    this.pathIndex = (this.pathIndex + 1) % (PATH.length - 1);
+                } else {
+                    this.x += (dx / dist) * currentSpeed * dt * 60;
+                    this.y += (dy / dist) * currentSpeed * dt * 60;
+                }
+
+                this.bounce += dt * 8;
+                return true;
+            }
+
+            draw() {
+                const cx = toCanvasX(this.x);
+                const cy = toCanvasY(this.y);
+                const cSize = toCanvasX(this.size);
+
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+                ctx.beginPath();
+                ctx.ellipse(cx, cy + cSize * 0.4, cSize * 1.1, cSize * 0.4, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                const jiggle = Math.sin(this.bounce) * 0.08; 
+                const scaleX = 1 + jiggle;
+                const scaleY = 1 - jiggle;
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.scale(scaleX, scaleY);
+
+                ctx.fillStyle = this.frozen ? '#38bdf8' : this.color;
+                ctx.beginPath();
+                
+                ctx.moveTo(-cSize, cSize * 0.3);
+                ctx.quadraticCurveTo(-cSize * 0.9, -cSize * 1.2, 0, -cSize * 1.1);
+                ctx.quadraticCurveTo(cSize * 0.9, -cSize * 1.2, cSize, cSize * 0.3);
+                ctx.quadraticCurveTo(0, cSize * 0.7, -cSize, cSize * 0.3);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+                ctx.beginPath();
+                ctx.arc(-cSize * 0.4, 0, cSize * 0.15, 0, Math.PI * 2);
+                ctx.arc(cSize * 0.4, 0, cSize * 0.15, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(-cSize * 0.25, -cSize * 0.2, cSize * 0.2, 0, Math.PI * 2);
+                ctx.arc(cSize * 0.25, -cSize * 0.2, cSize * 0.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#000000';
+                ctx.beginPath();
+                ctx.arc(-cSize * 0.25, -cSize * 0.2, cSize * 0.09, 0, Math.PI * 2);
+                ctx.arc(cSize * 0.25, -cSize * 0.2, cSize * 0.09, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                if (this.isBoss || this.isGolem) {
+                    ctx.arc(0, cSize * 0.25, cSize * 0.15, Math.PI, 0);
+                } else {
+                    ctx.arc(0, 0, cSize * 0.18, 0, Math.PI);
+                }
+                ctx.stroke();
+
+                ctx.restore();
+
+                const barW = cSize * 2.2;
+                const barH = 5;
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(cx - barW/2, cy - cSize - 10, barW, barH);
+
+                ctx.fillStyle = this.isGolem ? '#94a3b8' : (this.isBoss ? '#ef4444' : '#10b981');
+                ctx.fillRect(cx - barW/2, cy - cSize - 10, barW * (this.hp / this.maxHp), barH);
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 8px Arial';
+                ctx.textAlign = 'center';
+                if (this.isGolem) {
+                    ctx.fillText(`GOLEM SLIME`, cx, cy - cSize - 14);
+                } else if (this.isBoss) {
+                    ctx.fillText('BOSS SLIME', cx, cy - cSize - 14);
+                }
+            }
+        }
+
+        // --- STREAMING_CHUNK:Projectiles... ---
+        class Projectile {
+            constructor(startX, startY, target, speed, color, damage, special = {}) {
+                this.x = startX;
+                this.y = startY;
+                this.target = target;
+                this.speed = speed;
+                this.color = color;
+                this.damage = damage;
+                this.special = special;
+            }
+
+            update(dt) {
+                if (this.target.hp <= 0) return false; 
+
+                const dx = this.target.x - this.x;
+                const dy = this.target.y - this.y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+
+                if (dist < this.speed * dt * 60) {
+                    this.hit();
+                    return false; 
+                } else {
+                    this.x += (dx / dist) * this.speed * dt * 60;
+                    this.y += (dy / dist) * this.speed * dt * 60;
+                }
+                return true;
+            }
+
+            hit() {
+                let actualDmg = this.damage;
+                let isCrit = false;
+
+                if (this.special.critChance && Math.random() < this.special.critChance) {
+                    actualDmg *= 2;
+                    isCrit = true;
+                }
+
+                if (this.special.splash) {
+                    state.monsters.forEach(m => {
+                        const dist = Math.sqrt(Math.pow(m.x - this.target.x, 2) + Math.pow(m.y - this.target.y, 2));
+                        if (dist < 45) { 
+                            this.applyDamage(m, actualDmg, isCrit);
+                        }
+                    });
+                    sfx.playExplode(180, 0.2);
+                } else {
+                    this.applyDamage(this.target, actualDmg, isCrit);
+                }
+            }
+
+            applyDamage(monster, dmg, crit) {
+                monster.hp -= dmg;
+
+                if (this.special.slowEffect) {
+                    monster.slowMultiplier = Math.min(monster.slowMultiplier, 1 - this.special.slowEffect);
+                }
+                if (this.special.freezeChance && Math.random() < this.special.freezeChance) {
+                    monster.frozen = true;
+                    monster.freezeDuration = 1.5; 
+                }
+
+                state.damageTexts.push({
+                    x: monster.x,
+                    y: monster.y - 12,
+                    text: `${crit ? '💥 ' : ''}${Math.round(dmg)}`,
+                    color: crit ? '#facc15' : (this.special.color || '#ffffff'),
+                    life: 0.5, 
+                    crit: crit
+                });
+
+                if (monster.hp <= 0) {
+                    handleMonsterDeath(monster);
+                }
+            }
+
+            draw() {
+                const cx = toCanvasX(this.x);
+                const cy = toCanvasY(this.y);
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 4, 0, Math.PI*2);
+                ctx.fill();
+            }
+        }
+
+        // --- STREAMING_CHUNK:Monster_Death... ---
+        function handleMonsterDeath(monster) {
+            state.kills++;
+            
+            if (monster.isGolem || monster.isBoss) {
+                state.luckyStones += 2;
+                showToast(`🏆 ${monster.isGolem ? '골렘 슬라임' : '보스 슬라임'} 처치 성공! 행운석 +2 획득!`, "success");
+                sfx.playPowerup();
+            } else {
+                if (Math.random() < 0.04) {
+                    state.luckyStones += 1;
+                    showToast("💎 행운석 획득!", "success");
+                }
+            }
+
+            state.silver += monster.isBoss ? 30 : 4;
+
+            sfx.playCoin();
+            updateUI();
+            renderRecipes();
+        }
+
+        // --- STREAMING_CHUNK:Golem_Manual_Summon... ---
+        document.getElementById('btn-golem').addEventListener('click', () => {
+            sfx.init();
+            if (state.golemCooldownWaves > 0) return;
+
+            state.golemLevel++;
+            state.golemCooldownWaves = 5; 
+
+            const gol = new Monster(state.wave, true);
+            state.monsters.push(gol);
+
+            sfx.playHeavySpawn();
+            showToast(`🌋 돌연변이 골렘 슬라임(Lv.${state.golemLevel}) 출현! 처치 시 행운석 2개를 지급합니다.`, "warning");
+
+            document.getElementById('btn-golem').classList.add('hidden');
+            updateUI();
+        });
+
+        // --- STREAMING_CHUNK:General_Update_Loop... ---
+        function updateUI() {
+            document.getElementById('txt-wave').innerText = state.wave;
+            document.getElementById('txt-monster-count').innerText = state.monsters.length;
+            document.getElementById('txt-kills').innerText = state.kills;
+            document.getElementById('txt-silver').innerText = state.silver;
+            document.getElementById('txt-gold').innerText = state.gold;
+            document.getElementById('txt-lucky').innerText = state.luckyStones;
+
+            const golBtn = document.getElementById('btn-golem');
+            if (state.golemCooldownWaves <= 0) {
+                golBtn.classList.remove('hidden');
+                golBtn.innerText = `골렘 소환 (Lv.${state.golemLevel + 1})`;
+            } else {
+                golBtn.classList.add('hidden');
+            }
+
+            const cntSpan = document.getElementById('txt-monster-count');
+            if (state.monsters.length >= 65) {
+                cntSpan.className = "text-xl font-black text-red-500 pixel-font animate-pulse";
+            } else if (state.monsters.length >= 40) {
+                cntSpan.className = "text-xl font-black text-amber-500 pixel-font";
+            } else {
+                cntSpan.className = "text-xl font-black text-emerald-400 pixel-font";
+            }
+        }
+
+        function loop(timestamp) {
+            if (state.isGameOver) return;
+
+            if (!state.lastTick) state.lastTick = timestamp;
+            const realDt = (timestamp - state.lastTick) / 1000;
+            state.lastTick = timestamp;
+
+            const dt = Math.min(realDt, 0.1) * state.speed;
+
+            state.waveTimer += dt;
+            if (state.waveTimer >= 40) { 
+                state.wave++;
+                state.waveTimer = 0;
+
+                if (state.golemCooldownWaves > 0) {
+                    state.golemCooldownWaves--;
+                }
+
+                const silInterest = Math.round(state.silver * 0.1);
+                const goldInterest = Math.round(state.gold * 0.1);
+                state.silver += silInterest;
+                state.gold += goldInterest;
+
+                showToast(`💸 이자 정산! 실버 +${silInterest}, 골드 +${goldInterest} 획득!`, "success");
+
+                state.monstersToSpawn = state.wave % 10 === 0 ? 2 : 20;
+                
+                showToast(`웨이브 ${state.wave} 시작!`, state.wave % 10 === 0 ? 'error' : 'info');
+                renderRecipes(); 
+            }
+
+            state.spawnTimer += dt;
+            const spawnInterval = state.wave % 10 === 0 ? 1.0 : 1.5;
+            if (state.monstersToSpawn > 0 && state.spawnTimer >= spawnInterval) {
+                state.monsters.push(new Monster(state.wave, false));
+                state.monstersToSpawn--;
+                state.spawnTimer = 0;
+                updateUI();
+            }
+
+            if (state.monsters.length >= 80) {
+                endGame();
+                return;
+            }
+
+            const timeNow = timestamp / 1000;
+            for (let i = 0; i < 16; i++) {
+                const slot = state.board[i];
+                if (!slot) continue;
+
+                const db = UNITS_DB[slot.unitId];
+                const upgradeLvl = state.upgrades[db.grade] || 0;
+                const dpsBonus = 1 + (upgradeLvl * 0.1); 
+
+                const attackCooldown = 0.8;
+                let damagePerHit = db.dps * attackCooldown * dpsBonus * slot.count;
+
+                if (slot.unitId === 'mythic_batman') {
+                    damagePerHit *= (1 + (state.batmanUpgradeLevel * 0.5));
+                }
+
+                if (timeNow - slot.lastAttack >= attackCooldown) {
+                    const center = getSlotCenterMap(i);
+                    let target = null;
+                    let minDist = db.range;
+
+                    state.monsters.forEach(m => {
+                        const dist = Math.sqrt(Math.pow(m.x - center.x, 2) + Math.pow(m.y - center.y, 2));
+                        if (dist < minDist) {
+                            minDist = dist;
+                            target = m;
+                        }
+                    });
+
+                    if (target) {
+                        const projColor = GRADES[db.grade].color;
+                        const projSpeed = 6;
+                        
+                        const traits = {
+                            critChance: db.critChance || null,
+                            slowEffect: db.slowEffect || null,
+                            freezeChance: db.freezeChance || null,
+                            splash: db.splash || null,
+                            color: projColor
+                        };
+
+                        state.projectiles.push(new Projectile(center.x, center.y, target, projSpeed, projColor, damagePerHit, traits));
+                        slot.lastAttack = timeNow;
+                    }
+                }
+            }
+
+            state.monsters = state.monsters.filter(m => {
+                const alive = m.hp > 0;
+                if (!alive) return false;
+                const active = m.update(dt);
+                return active;
+            });
+
+            state.projectiles = state.projectiles.filter(p => p.update(dt));
+
+            state.damageTexts = state.damageTexts.filter(t => {
+                t.life -= dt;
+                t.y -= dt * 25; 
+                return t.life > 0;
+            });
+
+            if (!state.passiveTimer) state.passiveTimer = 0;
+            state.passiveTimer += dt;
+            if (state.passiveTimer >= 1.5) {
+                state.silver += 1;
+                state.passiveTimer = 0;
+                updateUI();
+            }
+
+            draw();
+
+            requestAnimationFrame(loop);
+        }
+
+        // --- STREAMING_CHUNK:Canvas_Drawing_Bushes... ---
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. Draw decorative bushes/forest surroundings to mimic image_527be4.png style
+            DECORATIVE_BUSHES.forEach(b => {
+                const cx = toCanvasX(b.x);
+                const cy = toCanvasY(b.y);
+                const cr = toCanvasX(b.r);
+                
+                // Shadow
+                ctx.fillStyle = 'rgba(25, 46, 12, 0.18)';
+                ctx.beginPath();
+                ctx.arc(cx, cy + cr * 0.25, cr, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Bush Base
+                ctx.fillStyle = '#2f6318';
+                ctx.beginPath();
+                ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Highlight layer
+                ctx.fillStyle = '#489426';
+                ctx.beginPath();
+                ctx.arc(cx - cr * 0.2, cy - cr * 0.2, cr * 0.6, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 2. Draw Range Previews of selected slot
+            if (state.selectedSlot !== null) {
+                const center = getSlotCenterMap(state.selectedSlot);
+                const data = state.board[state.selectedSlot];
+                if (data) {
+                    const db = UNITS_DB[data.unitId];
+                    const cx = toCanvasX(center.x);
+                    const cy = toCanvasY(center.y);
+                    const cr = toCanvasX(db.range);
+
+                    ctx.fillStyle = 'rgba(234, 179, 8, 0.08)';
+                    ctx.strokeStyle = 'rgba(234, 179, 8, 0.4)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, cr, 0, Math.PI*2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            }
+
+            // 3. Draw Monsters & Projectiles
+            state.monsters.forEach(m => m.draw());
+            state.projectiles.forEach(p => p.draw());
+
+            // 4. Combat texts
+            state.damageTexts.forEach(t => {
+                ctx.fillStyle = t.color;
+                ctx.font = t.crit ? 'black 11px Orbit' : 'bold 9px Orbit';
+                ctx.textAlign = 'center';
+                ctx.fillText(t.text, toCanvasX(t.x), toCanvasY(t.y));
+            });
+        }
+
+        function endGame() {
+            state.isGameOver = true;
+            sfx.playFail();
+            if (bgm) bgm.stop();
+
+            document.getElementById('modal-gameover').classList.remove('hidden');
+            document.getElementById('go-wave').innerText = state.wave;
+            document.getElementById('go-kills').innerText = state.kills;
+            document.getElementById('go-batman-lvl').innerText = `Lv.${state.batmanUpgradeLevel + 1}`;
+        }
+
+        function resetGame() {
+            state = {
+                silver: 150,
+                gold: 0,
+                luckyStones: 9999,
+                wave: 1,
+                kills: 0,
+                highestGrade: 'normal',
+                isGameOver: false,
+                speed: 1.0,
+                board: Array(16).fill(null),
+                selectedSlot: null,
+                monsters: [],
+                projectiles: [],
+                damageTexts: [],
+                lastTick: 0,
+                waveTimer: 0,
+                spawnTimer: 0,
+                monstersToSpawn: 20,
+                currentWaveMonsterHp: 100,
+                upgrades: {
+                    normal: 0,
+                    rare: 0,
+                    epic: 0,
+                    legendary: 0,
+                    mythic: 0
+                },
+                golemLevel: 0,
+                golemCooldownWaves: 0, 
+                batmanUpgradeLevel: 0
+            };
+
+            initGridBoard();
+
+            addUnitToBoard('normal_warrior');
+            addUnitToBoard('normal_archer');
+            addUnitToBoard('normal_mage');
+            addUnitToBoard('mythic_batman');
+
+            for (let i = 0; i < 16; i++) {
+                updateSlotVisual(i);
+            }
+
+            document.getElementById('modal-gameover').classList.add('hidden');
+            document.getElementById('panel-selection').classList.add('hidden');
+            renderUpgrades();
+            renderRecipes();
+            updateUI();
+            
+            // Re-trigger BGM loop securely
+            if (bgm && bgm.enabled) {
+                bgm.stop();
+                bgm.start();
+            }
+
+            requestAnimationFrame(loop);
+        }
+
+        // --- STREAMING_CHUNK:Interaction_Tab_Controls... ---
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.panel-content');
+
+        tabBtns.forEach((btn, index) => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.className = 'tab-btn py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition');
+                btn.className = 'tab-btn py-2 text-xs font-bold rounded-lg bg-amber-500 text-slate-950 transition';
+
+                panels.forEach(p => p.classList.add('hidden'));
+                
+                if (index === 0) document.getElementById('panel-summon').classList.remove('hidden');
+                if (index === 1) {
+                    document.getElementById('panel-upgrade').classList.remove('hidden');
+                    renderUpgrades();
+                }
+                if (index === 2) {
+                    document.getElementById('panel-recipe').classList.remove('hidden');
+                    renderRecipes();
+                }
+                if (index === 3) document.getElementById('panel-gamble').classList.remove('hidden');
+            });
+        });
+
+        document.getElementById('btn-speed').addEventListener('click', () => {
+            if (state.speed === 1.0) {
+                state.speed = 1.5;
+                document.getElementById('btn-speed').innerText = "배속: 1.5x";
+                document.getElementById('btn-speed').classList.add('text-amber-400');
+            } else if (state.speed === 1.5) {
+                state.speed = 2.0;
+                document.getElementById('btn-speed').innerText = "배속: 2.0x🔥";
+                document.getElementById('btn-speed').classList.add('text-red-400');
+            } else {
+                state.speed = 1.0;
+                document.getElementById('btn-speed').innerText = "배속: 1.0x";
+                document.getElementById('btn-speed').classList.remove('text-amber-400', 'text-red-400');
+            }
+        });
+
+        document.getElementById('btn-sound').addEventListener('click', () => {
+            sfx.enabled = !sfx.enabled;
+            const icon = document.getElementById('icon-sound');
+            if (sfx.enabled) {
+                icon.setAttribute('data-lucide', 'volume-2');
+                document.getElementById('btn-sound').classList.remove('text-red-400');
+            } else {
+                icon.setAttribute('data-lucide', 'volume-x');
+                document.getElementById('btn-sound').classList.add('text-red-400');
+            }
+            lucide.createIcons();
+        });
+
+        // BGM controller trigger
+        document.getElementById('btn-bgm').addEventListener('click', () => {
+            sfx.init();
+            if (!bgm) {
+                bgm = new MusicSynthesizer(sfx.ctx, sfx);
+            }
+            bgm.enabled = !bgm.enabled;
+            const icon = document.getElementById('icon-bgm');
+            if (bgm.enabled) {
+                bgm.start();
+                icon.setAttribute('data-lucide', 'music');
+                document.getElementById('btn-bgm').classList.remove('text-red-400');
+            } else {
+                bgm.stop();
+                icon.setAttribute('data-lucide', 'music-2');
+                document.getElementById('btn-bgm').classList.add('text-red-400');
+            }
+            lucide.createIcons();
+        });
+
+        // Intercept first click to play BGM securely (due to browser audio restrictions)
+        window.addEventListener('click', () => {
+            sfx.init();
+            if (!bgm) {
+                bgm = new MusicSynthesizer(sfx.ctx, sfx);
+            }
+            if (bgm.enabled && !bgm.isPlaying) {
+                bgm.start();
+            }
+        }, { once: true });
+
+        document.getElementById('btn-guide').addEventListener('click', () => {
+            document.getElementById('modal-guide').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-guide').addEventListener('click', () => {
+            document.getElementById('modal-guide').classList.add('hidden');
+        });
+        document.getElementById('btn-start-game').addEventListener('click', () => {
+            sfx.init();
+            if (!bgm) {
+                bgm = new MusicSynthesizer(sfx.ctx, sfx);
+            }
+            if (bgm.enabled && !bgm.isPlaying) {
+                bgm.start();
+            }
+            document.getElementById('modal-guide').classList.add('hidden');
+        });
+        
+        document.getElementById('btn-summon').addEventListener('click', summonRandomNormal);
+        document.getElementById('btn-auto-merge').addEventListener('click', triggerAutoMerge);
+        document.getElementById('btn-restart').addEventListener('click', resetGame);
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            document.getElementById('modal-guide').classList.remove('hidden');
+            resetGame();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
